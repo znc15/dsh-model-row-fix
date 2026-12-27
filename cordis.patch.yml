@@ -1,0 +1,5 @@
+# Inserts the host-side no-op row. The visible part is the web client module
+# (dsh.client in package.json -> lib/client.js), which contributes one scoped CSS rule set.
+- insert:
+    - id: model-row-fix
+      name: dsh-model-row-fix

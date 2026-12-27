@@ -1,0 +1,53 @@
+{
+  "name": "dsh-model-row-fix",
+  "version": "1.1.0",
+  "description": "DSH UI fixes: full-width model editor tracks, complete wrapped remote access URL, and clean plugin detail metadata under inline-code themes.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/znc15/dsh-model-row-fix.git"
+  },
+  "homepage": "https://github.com/znc15/dsh-model-row-fix#readme",
+  "bugs": {
+    "url": "https://github.com/znc15/dsh-model-row-fix/issues"
+  },
+  "author": "LittleSheepQwQ (https://github.com/znc15)",
+  "type": "module",
+  "main": "lib/host/index.js",
+  "exports": {
+    ".": "./lib/host/index.js",
+    "./client": "./lib/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node tests/smoke.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin",
+    "ui-fix",
+    "models"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.2-rc.3"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  }
+}
