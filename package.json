@@ -1,7 +1,7 @@
 {
   "name": "dsh-model-row-fix",
-  "version": "1.1.1",
-  "description": "DSH UI fixes: full-width model editor tracks, complete wrapped remote access URL, and clean plugin detail metadata under inline-code themes.",
+  "version": "1.2.0",
+  "description": "DSH UI compatibility fixes: full-width model editor tracks, wrapped access URLs, clean metadata, plugin card pill radii, and plugin README badges and tables under themes.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/znc15/dsh-model-row-fix.git"
@@ -32,7 +32,9 @@
     "deepseek-harness",
     "dsh-plugin",
     "ui-fix",
-    "models"
+    "models",
+    "markdown",
+    "theme"
   ],
   "license": "MIT",
   "engines": {

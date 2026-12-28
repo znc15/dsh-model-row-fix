@@ -154,6 +154,114 @@ hasAll('[data-plugin-source] [class*="_facts"] dd > code', [
   '-webkit-box-decoration-break: clone;',
 ])
 
+// Plugin cards: cancel the negative side margin so the 20px rounded hover
+// background stays inside the plugin manager's clipping scrollport, and move
+// the horizontal inset into zero side padding so icon/toggle coordinates stay.
+hasAll('[data-plugin-body] ul[class*="_cards"] > li[class*="_card"]', [
+  'margin-left: 0;',
+  'margin-right: 0;',
+])
+hasAll('[data-plugin-body] ul[class*="_cards"] > li[class*="_card"] > [class*="_cardHead"]', [
+  'padding-left: 0;',
+  'padding-right: 0;',
+])
+
+// Plugin detail Markdown: badge-only paragraphs become a centered, wrapping
+// flex row; link boxes lose the theme's transparent 3px borders and negative
+// margins; each badge keeps its intrinsic dimensions and a modest 4px radius.
+hasAll('[data-detail-document] [class*="_markdown"] p[data-dsh-row-fix-badges="1"]', [
+  'display: flex;',
+  'flex-wrap: wrap;',
+  'align-items: center;',
+  'justify-content: flex-start;',
+  'gap: 4px 6px;',
+])
+hasAll('[data-detail-document] [class*="_markdown"] p[data-dsh-row-fix-badges="1"] > a', [
+  'display: inline-flex;',
+  'align-items: center;',
+  'line-height: 0;',
+  'margin: 0;',
+  'padding: 0;',
+  'border: 0;',
+  'background: transparent;',
+  'text-decoration: none;',
+])
+hasAll('[data-detail-document] [class*="_markdown"] p[data-dsh-row-fix-badges="1"] > a > img[class*="_image"]', [
+  'display: inline-block;',
+  'width: auto;',
+  'max-width: 100%;',
+  'height: auto;',
+  'margin: 0;',
+  'border-radius: 4px;',
+])
+hasAll('[data-detail-document] [class*="_markdown"] p[data-dsh-row-fix-badges="1"][data-dsh-row-fix-center="1"]', [
+  'justify-content: center;',
+])
+hasAll('[data-detail-document] [class*="_markdown"] [data-dsh-row-fix-center="1"]', [
+  'text-align: center;',
+])
+
+// Restored raw HTML tables stay responsive and inherit the README's text.
+hasAll('[data-detail-document] [class*="_markdown"] > .dsh-row-fix-readme-table', [
+  'max-width: 100%;',
+  'margin: 16px 0;',
+  'overflow-x: auto;',
+])
+hasAll('[data-detail-document] [class*="_markdown"] > .dsh-row-fix-readme-table table', [
+  'width: 100%;',
+  'margin: 0;',
+  'border: 0;',
+  'border-collapse: collapse;',
+  'border-spacing: 0;',
+  'table-layout: fixed;',
+  'background: transparent;',
+])
+hasAll('[data-detail-document] [class*="_markdown"] > .dsh-row-fix-readme-table th', [
+  'padding: 6px;',
+  'border: 0;',
+  'background: transparent;',
+  'text-align: center;',
+  'vertical-align: top;',
+])
+hasAll('[data-detail-document] [class*="_markdown"] > .dsh-row-fix-readme-table img', [
+  'display: inline-block;',
+  'width: auto;',
+  'max-width: 100%;',
+  'height: auto;',
+  'margin: 0;',
+  'border-radius: 8px;',
+  'background: transparent;',
+])
+
+// The raw-HTML recovery recognizes real tables but leaves examples inside
+// fenced or inline code to the host Markdown renderer.
+const fixture = [
+  '# Title',
+  '',
+  '```html',
+  '<table><tr><td>fenced example</td></tr></table>',
+  '```',
+  '',
+  'Inline `<table><tr><td>inline example</td></tr></table>` stays literal.',
+  '',
+  '<table>',
+  '  <tr><td>real table</td></tr>',
+  '</table>',
+  '',
+  '~~~',
+  '<table><tr><td>tilde-fenced example</td></tr></table>',
+  '~~~',
+  '',
+  '<table><tr><td>second real table</td></tr></table>',
+].join('\n')
+const blocks = client.internals.rawTableBlocks(fixture)
+assert.equal(blocks.length, 2)
+assert.match(blocks[0].html, /real table/)
+assert.equal(fixture.slice(blocks[0].index, blocks[0].index + blocks[0].html.length), blocks[0].html)
+assert.match(blocks[1].html, /second real table/)
+assert.equal(client.internals.comparable('  **Claude**  '), 'Claude')
+assert.equal(client.internals.comparable('> DeepSeek_theme'), '> DeepSeektheme')
+
 // The metadata resets must stay scoped: never style chat/README code globally.
 assert.doesNotMatch(client.stylesheet, /(^|\n)\s*(?:body\s+)?code\s*\{/)
 assert.doesNotMatch(client.stylesheet, /linear-gradient/)
@@ -180,5 +288,40 @@ assert.equal(style.textContent, client.stylesheet)
 cleanup()
 assert.equal(document.getElementById('dsh-model-row-fix'), null)
 assert.equal(style.parent, null)
+
+// With a document body and MutationObserver present, the effect also owns the
+// detail observer and all three kinds of enhancement nodes/attributes.
+const observers = []
+const animationFrames = []
+const removedMarkers = []
+const queryLog = []
+class FakeMutationObserver {
+  constructor(callback) { this.callback = callback; this.disconnected = false; observers.push(this) }
+  observe(target, options) { this.target = target; this.options = options }
+  disconnect() { this.disconnected = true }
+}
+globalThis.MutationObserver = FakeMutationObserver
+document.body = { tagName: 'BODY' }
+window.requestAnimationFrame = (callback) => { animationFrames.push(callback); return animationFrames.length }
+document.querySelectorAll = (selector) => {
+  queryLog.push(selector)
+  if (selector === '[data-dsh-row-fix-table]') return [{ remove() { removedMarkers.push('table') } }]
+  if (selector === '[data-dsh-row-fix-center]') return [{ removeAttribute(name) { removedMarkers.push(name) } }]
+  if (selector === '[data-dsh-row-fix-badges]') return [{ removeAttribute(name) { removedMarkers.push(name) } }, { removeAttribute(name) { removedMarkers.push(name) } }]
+  return []
+}
+let cleanupWithDom
+client.apply({ effect(fn) { cleanupWithDom = fn() } })
+assert.equal(observers.length, 1)
+assert.equal(observers[0].target, document.body)
+assert.deepEqual(observers[0].options, { childList: true, subtree: true })
+assert.equal(animationFrames.length, 1)
+cleanupWithDom()
+assert.equal(observers[0].disconnected, true)
+assert.deepEqual(removedMarkers, ['table', 'data-dsh-row-fix-center', 'data-dsh-row-fix-badges', 'data-dsh-row-fix-badges'])
+assert.equal(document.getElementById('dsh-model-row-fix'), null)
+const queriesAtDisposal = queryLog.length
+animationFrames[0]()
+assert.equal(queryLog.length, queriesAtDisposal, 'a queued frame must not scan or mutate after disposal')
 
 console.log('dsh-model-row-fix smoke: ok')
