@@ -1,6 +1,6 @@
 {
   "name": "dsh-model-row-fix",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "DSH UI fixes: full-width model editor tracks, complete wrapped remote access URL, and clean plugin detail metadata under inline-code themes.",
   "repository": {
     "type": "git",

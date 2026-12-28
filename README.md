@@ -9,63 +9,28 @@ modifies another theme's source.
 
 ## Install from GitHub
 
-The repository is public: <https://github.com/znc15/dsh-model-row-fix>.
+### Official DSH Add plugin dialog
 
-### In the DSH UI
+This DSH build has a single **Add plugin** input; there is no separate Git
+repository tab. Paste the full GitHub URL into that input.
 
-1. Open **Settings → Plugins → Add plugin**.
-2. Choose the Git repository / third-party plugin option.
-3. Enter the tagged GitHub spec:
+1. Open **Settings → Plugins**, then click **Add plugin**.
+2. Paste this URL into the **package name or address** field:
 
    ```text
-   github:znc15/dsh-model-row-fix#v1.1.0
+   https://github.com/znc15/dsh-model-row-fix#v1.1.1
    ```
 
-   Use `github:znc15/dsh-model-row-fix` instead if you want the latest `main`.
-4. Install and enable **dsh-model-row-fix** if it is not enabled automatically.
-   With HMR active the stylesheet applies immediately; otherwise reload or
-   restart DSH after installation.
+   To follow the latest `main`, omit `#v1.1.1`:
+   `https://github.com/znc15/dsh-model-row-fix`.
+3. Click **Install**. DSH detects the URL as **Git repository** and, when
+   finished, shows **Installed** with version **1.1.1**. The default source
+   dropdown can stay on the mainland China npm mirror; pnpm fetches a Git URL
+   directly from GitHub.
+4. Click **Enable now**. With HMR active the stylesheet applies immediately;
+   otherwise reload or restart DSH.
 
-The GitHub shorthand is parsed by DSH's plugin manager and fetched with pnpm.
-The same spec also works with the DSH CLI when it is on your `PATH`:
-
-```sh
-dsh plugin --profile <profile> add github:znc15/dsh-model-row-fix#v1.1.0
-```
-
-### Manual profile manifest
-
-Add the dependency and select the bundle in the profile's `package.json`:
-
-```json
-{
-  "dependencies": {
-    "dsh-model-row-fix": "github:znc15/dsh-model-row-fix#v1.1.0"
-  },
-  "dsh": {
-    "profile": {
-      "bundles": ["…existing bundles…", "dsh-model-row-fix"]
-    }
-  }
-}
-```
-
-Then run `pnpm install` in the profile directory and reload or restart DSH.
-
-### Local development checkout
-
-Point the profile at an absolute checkout path while iterating:
-
-```json
-{
-  "dependencies": {
-    "dsh-model-row-fix": "link:/absolute/path/to/dsh-model-row-fix"
-  }
-}
-```
-
-Add `dsh-model-row-fix` to `dsh.profile.bundles` as above, run
-`pnpm install`, and reload or restart DSH. A linked checkout has no build step.
+The repository is public: <https://github.com/znc15/dsh-model-row-fix>.
 
 ## What it fixes
 
